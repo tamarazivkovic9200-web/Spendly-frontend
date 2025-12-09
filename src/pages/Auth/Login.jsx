@@ -1,17 +1,34 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import api from "../../api/axios";
 import "./Auth.css";
 
 const Login = () => {
+  const navigate = useNavigate();
+
   const [form, setForm] = useState({ username: "", password: "" });
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Log in:", form);
+
+    try {
+      const res = await api.post("/auth/login/", {
+        username: form.username,
+        password: form.password,
+      });
+
+      // sačuvaj tokene
+      localStorage.setItem("access", res.data.access);
+      localStorage.setItem("refresh", res.data.refresh);
+
+      navigate("/dashboard");
+    } catch (err) {
+      console.log("Login error:", err.response?.data || err);
+    }
   };
 
   return (
@@ -49,3 +66,4 @@ const Login = () => {
 };
 
 export default Login;
+

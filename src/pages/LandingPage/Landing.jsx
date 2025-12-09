@@ -3,36 +3,41 @@ import "./Landing.css";
 
 export default function Landing() {
   return (
-    <div className="landing-wrapper">
+    <div className="landing-container">
 
-      {/* BACKGROUND GLOW CIRCLES */}
-      <div className="circle-bg circle-bg-1"></div>
-      <div className="circle-bg circle-bg-2"></div>
+      {/* BACKGROUND GRADIENTS */}
+      <div className="gradient-bg"></div>
+      <div className="orb orb-1"></div>
+      <div className="orb orb-2"></div>
+      <div className="orb orb-3"></div>
+      <div className="curve curve-1"></div>
+      <div className="curve curve-2"></div>
 
-      <div className="landing-content fade-in-up">
+      {/* MAIN CONTENT */}
+      <div className="content-wrapper wide fade-in">
 
-        {/* ANIMATED LOGO */}
-        <div className="brand-logo">
-          <div className="logo-shine"></div>
-          <h1 className="logo-text">Spendly</h1>
-        </div>
+        {/* LOGO */}
+        <h1 className="logo logo-gradient">
+          Spendly
+          <div className="logo-underline"></div>
+        </h1>
 
         {/* TITLE */}
-        <h2 className="landing-title fade-in-up delay-1">
-          Smart Budgeting Made Beautiful
+        <h2 className="title fade-in delay-1">
+          Your Money, Organized Beautifully.
         </h2>
 
         {/* SUBTITLE */}
-        <p className="landing-subtitle fade-in-up delay-2">
-          Track expenses, set smart goals, and stay fully in control of your finances.
+        <p className="subtitle fade-in delay-2">
+          Track your spending, plan smarter budgets, and reach financial goals 
+          with ease. Spendly makes money management simple, modern, and truly delightful.
         </p>
 
         {/* BUTTONS */}
-        <div className="landing-buttons fade-in-up delay-3">
-          <Link to="/login" className="btn-primary">Log In</Link>
-          <Link to="/register" className="btn-secondary">Create Account</Link>
+        <div className="button-group fade-in delay-3">
+          <Link to="/login" className="btn primary-btn">Log In</Link>
+          <Link to="/register" className="btn secondary-btn">Create Account</Link>
         </div>
-
       </div>
     </div>
   );

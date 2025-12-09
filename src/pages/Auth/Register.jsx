@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import api from "../../api/axios";
 import "./Auth.css";
 
 const Register = () => {
+  const navigate = useNavigate();
+
   const [form, setForm] = useState({
     username: "",
     email: "",
@@ -13,9 +16,22 @@ const Register = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Register:", form);
+
+    try {
+      const res = await api.post("/auth/register/", {
+        username: form.username,
+        email: form.email,
+        password: form.password,
+      });
+
+      if (res.status === 201) {
+        navigate("/login"); 
+      }
+    } catch (err) {
+      console.log("Register error:", err.response?.data || err);
+    }
   };
 
   return (

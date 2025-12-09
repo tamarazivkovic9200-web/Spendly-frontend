@@ -1,4 +1,5 @@
 import Card from "./ui/Card";
+import { Link } from "react-router-dom";
 
 export default function Budgets() {
   const budgets = [
@@ -8,9 +9,21 @@ export default function Budgets() {
   ];
 
   return (
-    <Card className="p-6">
-      <h2 className="text-xl font-semibold text-slate-800 mb-6">Budgets</h2>
+    <Card className="p-6 relative">
 
+      {/* HEADER */}
+      <div className="flex justify-between items-center mb-6 relative z-10">
+        <h2 className="text-xl font-semibold text-slate-800">Budgets</h2>
+
+        <Link
+          to="/budgets"
+          className="text-indigo-600 text-sm font-medium hover:text-indigo-800 transition"
+        >
+          See All →
+        </Link>
+      </div>
+
+      {/* BUDGET LIST */}
       <div className="flex flex-col gap-5">
         {budgets.map((b) => {
           const pct = Math.round((b.spent / b.limit) * 100);
@@ -24,30 +37,27 @@ export default function Budgets() {
                 hover:shadow-xl hover:scale-[1.01] transition-all duration-300
               "
             >
-              {/* Background glow blobs */}
+              {/* Glow blobs */}
               <div className="absolute inset-0 opacity-40 pointer-events-none">
                 <div className="absolute w-32 h-32 bg-purple-200/40 blur-2xl rounded-full -top-6 -left-6"></div>
                 <div className="absolute w-20 h-20 bg-pink-200/40 blur-xl rounded-full bottom-0 right-0"></div>
               </div>
 
-              {/* Budget Name + Percentage */}
+              {/* Top row */}
               <div className="relative z-10 flex justify-between mb-2">
                 <p className="font-semibold text-slate-800">{b.name}</p>
                 <p className="text-sm font-semibold text-slate-700">{pct}%</p>
               </div>
 
-              {/* PASTEL PROGRESS BAR */}
+              {/* Pastel progress bar */}
               <div className="relative z-10 w-full h-3 bg-white/60 rounded-full overflow-hidden">
                 <div
-                  className={`
-                    h-full rounded-full bg-gradient-to-r ${b.color}
-                    transition-all duration-700
-                  `}
+                  className={`h-full rounded-full bg-gradient-to-r ${b.color} transition-all duration-700`}
                   style={{ width: `${pct}%` }}
                 ></div>
               </div>
 
-              {/* Spent / Limit */}
+              {/* Spent info */}
               <p className="relative z-10 mt-2 text-xs text-slate-600">
                 Spent ${b.spent} of ${b.limit}
               </p>

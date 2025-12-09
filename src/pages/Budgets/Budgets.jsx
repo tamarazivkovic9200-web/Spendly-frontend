@@ -1,186 +1,239 @@
-import { useState } from "react";
-import Sidebar from "../../components/Sidebar";
+import { useState, useEffect } from "react";
+import Layout from "../../layout/MainLayout";
+import api from "../../api/axios";
 
 export default function Budgets() {
-  const [budgets, setBudgets] = useState([
-    { id: 1, name: "Food", limit: 300, spent: 120 },
-    { id: 2, name: "Shopping", limit: 500, spent: 250 },
-    { id: 3, name: "Transport", limit: 150, spent: 60 },
-  ]);
+  const [budgets, setBudgets] = useState([]);
+  const [categories, setCategories] = useState([]);
 
   const [showModal, setShowModal] = useState(false);
   const [editingBudget, setEditingBudget] = useState(null);
 
   const [form, setForm] = useState({
-    name: "",
-    limit: "",
-    spent: "",
+    category: "",
+    amount: "",
+    month: "",
+    year: "",
   });
 
-  // OPEN ADD MODAL
+  // ============================
+  // LOAD categories + budgets
+  // ============================
+  useEffect(() => {
+    loadBudgets();
+    loadCategories();
+  }, []);
+
+  const loadBudgets = async () => {
+    try {
+      const res = await api.get("/budgets/");
+      setBudgets(res.data);
+    } catch (err) {
+      console.error("LOAD BUDGETS ERROR:", err);
+    }
+  };
+
+  const loadCategories = async () => {
+    try {
+      const res = await api.get("/categories/");
+      setCategories(res.data);
+    } catch (err) {
+      console.error("LOAD CATEGORIES ERROR:", err);
+    }
+  };
+
+  // ============================
+  // MODALS
+  // ============================
   const openAdd = () => {
     setEditingBudget(null);
-    setForm({ name: "", limit: "", spent: "" });
+    setForm({ category: "", amount: "", month: "", year: "" });
     setShowModal(true);
   };
 
-  // OPEN EDIT MODAL
   const openEdit = (b) => {
     setEditingBudget(b);
     setForm({
-      name: b.name,
-      limit: b.limit,
-      spent: b.spent,
+      category: b.category,
+      amount: b.amount,
+      month: b.month,
+      year: b.year,
     });
     setShowModal(true);
   };
 
-  // SAVE NEW OR UPDATED BUDGET
-  const saveBudget = () => {
-    if (!form.name || !form.limit) return;
+  // ============================
+  // SAVE BUDGET
+  // ============================
+  const saveBudget = async () => {
+    if (!form.category || !form.amount || !form.month || !form.year) return;
 
-    if (editingBudget) {
-      // UPDATE
-      setBudgets(
-        budgets.map((b) =>
-          b.id === editingBudget.id
-            ? {
-                ...b,
-                name: form.name,
-                limit: Number(form.limit),
-                spent: Number(form.spent),
-              }
-            : b
-        )
-      );
-    } else {
-      // ADD NEW
-      setBudgets([
-        ...budgets,
-        {
-          id: Date.now(),
-          name: form.name,
-          limit: Number(form.limit),
-          spent: Number(form.spent),
-        },
-      ]);
+    const payload = {
+      category: Number(form.category),
+      amount: Number(form.amount),
+      month: Number(form.month),
+      year: Number(form.year),
+    };
+
+    try {
+      if (editingBudget) {
+        await api.put(`/budgets/${editingBudget.id}/`, payload);
+      } else {
+        await api.post("/budgets/", payload);
+      }
+
+      setShowModal(false);
+      loadBudgets();
+    } catch (err) {
+      console.error("SAVE ERROR:", err.response?.data || err);
     }
-
-    setShowModal(false);
   };
 
+  // ============================
   // DELETE
-  const deleteBudget = (id) => {
-    setBudgets(budgets.filter((b) => b.id !== id));
+  // ============================
+  const deleteBudget = async (id) => {
+    try {
+      await api.delete(`/budgets/${id}/`);
+      loadBudgets();
+    } catch (err) {
+      console.error("DELETE ERROR:", err);
+    }
   };
 
-  // PERCENT CALC
-  const getPercent = (b) => Math.min(100, Math.round((b.spent / b.limit) * 100));
+  // ============================
+  // UI HELPERS
+  // ============================
+  const getPercent = (b) => {
+    const spent = 0; // kasnije priključiš real spent
+    return Math.round((spent / b.amount) * 100) || 0;
+  };
 
   return (
-    <div className="flex bg-gradient-to-br from-indigo-50 to-purple-50 min-h-screen">
-      <Sidebar />
+    <Layout>
+      {/* HEADER */}
+      <div className="flex justify-between items-center mb-10">
+        <h1 className="text-4xl font-bold text-slate-900">Budgets</h1>
 
-      {/* MAIN */}
-      <div className="flex-1 p-10">
-        <div className="flex justify-between items-center mb-10">
-          <h1 className="text-4xl font-bold text-slate-900">Budgets</h1>
-
-          <button
-            onClick={openAdd}
-            className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl shadow hover:bg-indigo-700 transition"
-          >
-            + Add Budget
-          </button>
-        </div>
-
-        {/* BUDGET CARDS */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-          {budgets.map((b) => (
-            <div
-              key={b.id}
-              className="bg-white rounded-2xl shadow p-6 flex flex-col"
-            >
-              <div className="flex justify-between">
-                <h2 className="text-xl font-semibold">{b.name}</h2>
-                <span className="text-sm font-bold text-indigo-600">
-                  {getPercent(b)}%
-                </span>
-              </div>
-
-              <div className="mt-3 w-full bg-slate-200 rounded-full h-3">
-                <div
-                  className={`h-3 rounded-full ${
-                    getPercent(b) >= 90
-                      ? "bg-red-500"
-                      : getPercent(b) >= 70
-                      ? "bg-yellow-500"
-                      : "bg-indigo-500"
-                  }`}
-                  style={{ width: `${getPercent(b)}%` }}
-                ></div>
-              </div>
-
-              <p className="text-xs text-slate-600 mt-2 mb-4">
-                Spent ${b.spent} of ${b.limit}
-              </p>
-
-              <div className="flex gap-4 text-lg">
-                <button onClick={() => openEdit(b)}>✏️</button>
-                <button onClick={() => deleteBudget(b.id)}>🗑️</button>
-              </div>
-            </div>
-          ))}
-        </div>
+        <button
+          onClick={openAdd}
+          className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl shadow hover:bg-indigo-700 transition"
+        >
+          + Add Budget
+        </button>
       </div>
 
-      {/* MODAL */}
+      {/* BUDGET LIST */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        {budgets.map((b) => (
+          <div
+            key={b.id}
+            className="bg-white rounded-2xl shadow p-6 flex flex-col"
+          >
+            <div className="flex justify-between">
+              <h2 className="text-xl font-semibold">{b.category_name}</h2>
+              <span className="text-sm font-bold text-indigo-600">
+                {getPercent(b)}%
+              </span>
+            </div>
+
+            <div className="mt-3 w-full bg-slate-200 rounded-full h-3">
+              <div
+                className="h-3 rounded-full bg-indigo-500"
+                style={{ width: `${getPercent(b)}%` }}
+              ></div>
+            </div>
+
+            <p className="text-xs text-slate-600 mt-2 mb-4">
+              Budget: ${b.amount}
+            </p>
+
+            <div className="flex gap-4 text-lg">
+              <button onClick={() => openEdit(b)}>✏️</button>
+              <button onClick={() => deleteBudget(b.id)}>🗑️</button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* ============================
+          MODAL
+      ============================ */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center backdrop-blur-sm">
-          <div className="bg-white p-8 rounded-2xl shadow-xl w-96">
-            <h2 className="text-2xl font-bold mb-6">
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center backdrop-blur-sm z-[9999]">
+          <div className="bg-white p-8 rounded-2xl shadow-xl w-[420px]">
+
+            <h2 className="text-3xl font-bold mb-8">
               {editingBudget ? "Edit Budget" : "Add Budget"}
             </h2>
 
-            {/* NAME */}
-            <input
-              type="text"
-              placeholder="Budget name"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full p-3 border rounded-lg mb-4"
-            />
+            {/* CATEGORY */}
+            <label className="block mb-2 font-medium text-slate-700">Category</label>
+            <select
+              value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value })}
+              className="w-full p-3 border rounded-xl mb-6 bg-white"
+            >
+              <option value="">Choose category</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
 
-            {/* LIMIT */}
+            {/* AMOUNT */}
+            <label className="block mb-2 font-medium text-slate-700">
+              Budget Amount ($)
+            </label>
             <input
               type="number"
-              placeholder="Limit amount"
-              value={form.limit}
-              onChange={(e) => setForm({ ...form, limit: e.target.value })}
-              className="w-full p-3 border rounded-lg mb-4"
+              placeholder="Enter amount"
+              value={form.amount}
+              onChange={(e) => setForm({ ...form, amount: e.target.value })}
+              className="w-full p-3 border rounded-xl mb-6"
             />
 
-            {/* SPENT */}
+            {/* MONTH */}
+            <label className="block mb-2 font-medium text-slate-700">
+              Month (1–12)
+            </label>
             <input
               type="number"
-              placeholder="Spent so far"
-              value={form.spent}
-              onChange={(e) => setForm({ ...form, spent: e.target.value })}
-              className="w-full p-3 border rounded-lg mb-6"
+              min="1"
+              max="12"
+              placeholder="Month"
+              value={form.month}
+              onChange={(e) => setForm({ ...form, month: e.target.value })}
+              className="w-full p-3 border rounded-xl mb-6"
+            />
+
+            {/* YEAR */}
+            <label className="block mb-2 font-medium text-slate-700">
+              Year
+            </label>
+            <input
+              type="number"
+              placeholder="Year"
+              min="2020"
+              max="2100"
+              value={form.year}
+              onChange={(e) => setForm({ ...form, year: e.target.value })}
+              className="w-full p-3 border rounded-xl mb-8"
             />
 
             {/* BUTTONS */}
             <div className="flex justify-end gap-4">
               <button
                 onClick={() => setShowModal(false)}
-                className="px-4 py-2 border rounded-lg"
+                className="px-5 py-2 border rounded-xl"
               >
                 Cancel
               </button>
 
               <button
                 onClick={saveBudget}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                className="px-6 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700"
               >
                 {editingBudget ? "Save Changes" : "Add Budget"}
               </button>
@@ -188,6 +241,6 @@ export default function Budgets() {
           </div>
         </div>
       )}
-    </div>
+    </Layout>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Sidebar from "../../components/Sidebar";
+import Layout from "../../layout/MainLayout";
 
 export default function Goals() {
   const [goals, setGoals] = useState([
@@ -16,14 +16,12 @@ export default function Goals() {
     saved: "",
   });
 
-  // OPEN ADD MODAL
   const openAddModal = () => {
     setEditingGoal(null);
     setForm({ name: "", target: "", saved: "" });
     setShowModal(true);
   };
 
-  // OPEN EDIT MODAL
   const openEditModal = (goal) => {
     setEditingGoal(goal);
     setForm({
@@ -34,25 +32,23 @@ export default function Goals() {
     setShowModal(true);
   };
 
-  // SAVE NEW OR EDITED GOAL
   const handleSave = () => {
     if (!form.name || !form.target) return;
 
     if (editingGoal) {
-      // UPDATE EXISTING GOAL
-      const updated = goals.map((g) =>
-        g.id === editingGoal.id
-          ? {
-              ...g,
-              name: form.name,
-              target: Number(form.target),
-              saved: Number(form.saved),
-            }
-          : g
+      setGoals(
+        goals.map((g) =>
+          g.id === editingGoal.id
+            ? {
+                ...g,
+                name: form.name,
+                target: Number(form.target),
+                saved: Number(form.saved),
+              }
+            : g
+        )
       );
-      setGoals(updated);
     } else {
-      // ADD NEW GOAL
       const newGoal = {
         id: Date.now(),
         name: form.name,
@@ -65,107 +61,101 @@ export default function Goals() {
     setShowModal(false);
   };
 
-  // DELETE GOAL
   const deleteGoal = (id) => {
     setGoals(goals.filter((g) => g.id !== id));
   };
 
-  // CALCULATE %
-  const getPercent = (g) =>
-    Math.round((g.saved / g.target) * 100) || 0;
+  const getPercent = (g) => Math.round((g.saved / g.target) * 100) || 0;
 
   return (
-    <div className="flex bg-gradient-to-br from-indigo-50 to-purple-50 min-h-screen">
-      <Sidebar />
+    <Layout>
+      {/* HEADER */}
+      <div className="flex justify-between items-center mb-10">
+        <h1 className="text-4xl font-bold text-slate-900">Your Goals</h1>
 
-      <div className="flex-1 p-10">
-        <div className="flex justify-between items-center mb-10">
-          <h1 className="text-4xl font-bold text-slate-900">Your Goals</h1>
+        <button
+          onClick={openAddModal}
+          className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl shadow hover:bg-indigo-700 transition"
+        >
+          + Add Goal
+        </button>
+      </div>
 
-          <button
-            onClick={openAddModal}
-            className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl shadow hover:bg-indigo-700 transition"
+      {/* GOAL CARDS */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+        {goals.map((g) => (
+          <div
+            key={g.id}
+            className="bg-white rounded-2xl p-6 shadow flex flex-col items-center"
           >
-            + Add Goal
-          </button>
-        </div>
-
-        {/* QUICK GOAL CARDS */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-          {goals.map((g) => (
-            <div
-              key={g.id}
-              className="bg-white rounded-2xl p-6 shadow flex flex-col items-center"
-            >
-              <div className="relative w-24 h-24 mb-4">
-                <svg className="absolute inset-0 w-full h-full">
-                  <circle
-                    cx="48"
-                    cy="48"
-                    r="40"
-                    stroke="#e5e7eb"
-                    strokeWidth="8"
-                    fill="none"
-                  />
-                  <circle
-                    cx="48"
-                    cy="48"
-                    r="40"
-                    stroke="#6366F1"
-                    strokeWidth="8"
-                    fill="none"
-                    strokeDasharray={`${(getPercent(g) / 100) * 251} 251`}
-                    strokeLinecap="round"
-                    transform="rotate(-90 48 48)"
-                  />
-                </svg>
-                <span className="absolute inset-0 flex items-center justify-center text-lg font-semibold">
-                  {getPercent(g)}%
-                </span>
-              </div>
-
-              <p className="font-semibold text-lg">{g.name}</p>
-              <p className="text-sm text-slate-500">
-                ${g.saved} / ${g.target}
-              </p>
+            <div className="relative w-24 h-24 mb-4">
+              <svg className="absolute inset-0 w-full h-full">
+                <circle
+                  cx="48"
+                  cy="48"
+                  r="40"
+                  stroke="#e5e7eb"
+                  strokeWidth="8"
+                  fill="none"
+                />
+                <circle
+                  cx="48"
+                  cy="48"
+                  r="40"
+                  stroke="#6366F1"
+                  strokeWidth="8"
+                  fill="none"
+                  strokeDasharray={`${(getPercent(g) / 100) * 251} 251`}
+                  strokeLinecap="round"
+                  transform="rotate(-90 48 48)"
+                />
+              </svg>
+              <span className="absolute inset-0 flex items-center justify-center text-lg font-semibold">
+                {getPercent(g)}%
+              </span>
             </div>
-          ))}
-        </div>
 
-        {/* ALL GOALS LIST */}
-        <div className="bg-white rounded-2xl shadow p-6">
-          <h2 className="text-2xl font-bold mb-6">All Goals</h2>
+            <p className="font-semibold text-lg">{g.name}</p>
+            <p className="text-sm text-slate-500">
+              ${g.saved} / ${g.target}
+            </p>
+          </div>
+        ))}
+      </div>
 
-          {goals.map((g) => (
-            <div key={g.id} className="mb-8">
-              <div className="flex justify-between">
-                <p className="font-semibold">{g.name}</p>
-                <span className="font-semibold">{getPercent(g)}%</span>
-              </div>
+      {/* ALL GOALS LIST */}
+      <div className="bg-white rounded-2xl shadow p-6">
+        <h2 className="text-2xl font-bold mb-6">All Goals</h2>
 
-              <div className="w-full bg-slate-200 rounded-full h-3 mt-2 mb-1">
-                <div
-                  className="h-3 bg-purple-500 rounded-full"
-                  style={{ width: `${getPercent(g)}%` }}
-                ></div>
-              </div>
-
-              <p className="text-xs text-slate-500 mb-2">
-                Saved ${g.saved} of ${g.target}
-              </p>
-
-              <div className="flex gap-4 text-lg text-slate-500">
-                <button onClick={() => openEditModal(g)}>✏️</button>
-                <button onClick={() => deleteGoal(g.id)}>🗑️</button>
-              </div>
+        {goals.map((g) => (
+          <div key={g.id} className="mb-8">
+            <div className="flex justify-between">
+              <p className="font-semibold">{g.name}</p>
+              <span className="font-semibold">{getPercent(g)}%</span>
             </div>
-          ))}
-        </div>
+
+            <div className="w-full bg-slate-200 rounded-full h-3 mt-2 mb-1">
+              <div
+                className="h-3 bg-purple-500 rounded-full"
+                style={{ width: `${getPercent(g)}%` }}
+              ></div>
+            </div>
+
+            <p className="text-xs text-slate-500 mb-2">
+              Saved ${g.saved} of ${g.target}
+            </p>
+
+            <div className="flex gap-4 text-lg text-slate-500">
+              <button onClick={() => openEditModal(g)}>✏️</button>
+              <button onClick={() => deleteGoal(g.id)}>🗑️</button>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* MODAL */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center backdrop-blur-sm">
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-[9999]">
           <div className="bg-white p-8 rounded-2xl shadow-xl w-96">
             <h2 className="text-2xl font-bold mb-6">
               {editingGoal ? "Edit Goal" : "Add New Goal"}
@@ -213,6 +203,6 @@ export default function Goals() {
           </div>
         </div>
       )}
-    </div>
+    </Layout>
   );
 }
