@@ -1,19 +1,52 @@
 import Card from "./ui/Card";
+import { Link } from "react-router-dom";
 
-export default function Goals() {
-  const goals = [
-    { id: 1, name: "New Laptop", saved: 500, target: 1200, color: "#6366F1" },
-    { id: 2, name: "Vacation Trip", saved: 450, target: 1500, color: "#8B5CF6" },
-  ];
+export default function Goals({ goals = [] }) {
+  // Ako nema goals podataka — empty state
+  if (!goals || goals.length === 0) {
+    return (
+      <Card className="p-6">
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-xl font-semibold text-slate-800">Your Goals</h2>
+
+          <Link
+            to="/goals"
+            className="text-indigo-600 text-sm font-medium hover:text-indigo-800 transition"
+          >
+            See All →
+          </Link>
+        </div>
+
+        <p className="text-slate-500 text-sm">No goals added yet.</p>
+      </Card>
+    );
+  }
+
+  // Pretvori backend goal u UI format
+  const uiGoals = goals.map((g, index) => ({
+    id: g.id,
+    name: g.name,
+    saved: Number(g.saved_amount),
+    target: Number(g.target_amount),
+    color: index % 2 === 0 ? "#6366F1" : "#8B5CF6",
+  }));
 
   return (
     <Card className="p-6">
-      <h2 className="text-xl font-semibold text-slate-800 mb-4">
-        Your Goals
-      </h2>
+      {/* HEADER */}
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-semibold text-slate-800">Your Goals</h2>
+
+        <Link
+          to="/goals"
+          className="text-indigo-600 text-sm font-medium hover:text-indigo-800 transition"
+        >
+          See All →
+        </Link>
+      </div>
 
       <div className="flex gap-6">
-        {goals.map((g) => {
+        {uiGoals.slice(0, 2).map((g) => {
           const pct = Math.round((g.saved / g.target) * 100);
 
           return (
@@ -26,29 +59,31 @@ export default function Goals() {
                 flex flex-col items-center text-center
               "
             >
-              {/* Pastel Glow Blobs */}
+              {/* Glow blobs */}
               <div className="absolute inset-0 opacity-50 pointer-events-none">
                 <div className="absolute w-24 h-24 bg-purple-200/40 rounded-full blur-xl -top-4 -left-4"></div>
                 <div className="absolute w-24 h-24 bg-pink-200/40 rounded-full blur-xl bottom-0 right-0"></div>
               </div>
 
-              {/* CIRCLE PROGRESS */}
+              {/* Progress circle */}
               <div className="relative z-10 w-24 h-24 flex items-center justify-center">
                 <svg className="w-full h-full" viewBox="0 0 36 36">
-                  {/* Background circle */}
                   <path
-                    d="M18 2.0845
+                    d="
+                      M18 2.0845
                       a 15.9155 15.9155 0 0 1 0 31.831
-                      a 15.9155 15.9155 0 0 1 0 -31.831"
+                      a 15.9155 15.9155 0 0 1 0 -31.831
+                    "
                     fill="none"
                     stroke="#e5e7eb"
                     strokeWidth="3.5"
                   />
 
-                  {/* Progress */}
                   <path
-                    d="M18 2.0845
-                      a 15.9155 15.9155 0 0 1 0 31.831"
+                    d="
+                      M18 2.0845
+                      a 15.9155 15.9155 0 0 1 0 31.831
+                    "
                     fill="none"
                     stroke={g.color}
                     strokeWidth="3.5"
@@ -57,14 +92,13 @@ export default function Goals() {
                   />
                 </svg>
 
-                {/* Percentage in center */}
                 <span className="absolute text-sm font-semibold text-slate-700">
                   {pct}%
                 </span>
               </div>
 
-              {/* GOAL LABEL */}
-              <p className="relative z-10 font-semibold mt-2">{g.name}</p>
+              {/* Labels */}
+              <p className="relative z-10 font-semibold mt-2 truncate">{g.name}</p>
               <p className="relative z-10 text-sm text-slate-600">
                 ${g.saved} / ${g.target}
               </p>

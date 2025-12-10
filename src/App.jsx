@@ -12,9 +12,26 @@ import Settings from "./pages/Settings/Settings";
 
 import MainLayout from "./layout/MainLayout";
 
+import { Toaster } from "react-hot-toast";
+
 export default function App() {
   return (
     <BrowserRouter>
+
+      {/* 🔥 TOAST POPUP SUPPORT (mora biti u root) */}
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 2000,
+          style: {
+            borderRadius: "10px",
+            background: "#fff",
+            color: "#333",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+          },
+        }}
+      />
+
       <Routes>
 
         {/* PUBLIC ROUTES */}
@@ -22,7 +39,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        {/* LAYOUT WRAPS ALL PRIVATE PAGES */}
+        {/* PRIVATE ROUTES */}
         <Route
           path="/dashboard"
           element={

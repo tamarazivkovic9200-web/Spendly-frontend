@@ -31,7 +31,7 @@ export default function Sidebar() {
                 text-white shadow-xl
             `}
         >
-            {/* Logo */}
+            {/* LOGO */}
             <div className="flex items-center gap-3 px-4 py-6">
                 <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center font-bold text-lg">
                     S
@@ -53,11 +53,10 @@ export default function Sidebar() {
                                 flex items-center gap-4
                                 px-4 py-3 mx-2 rounded-xl cursor-pointer
                                 transition-all duration-200
-                                ${
-                                    isActive
-                                        ? "bg-white text-purple-700 shadow-md"
-                                        : "text-white/90 hover:bg-white/10"
-                                }
+                                ${isActive
+                                ? "bg-white text-purple-700 shadow-md"
+                                : "text-white/90 hover:bg-white/10"
+                            }
                             `
                         }
                     >
@@ -74,9 +73,8 @@ export default function Sidebar() {
             <div className="mt-auto mb-4 px-2">
                 <button
                     onClick={() => {
-                        localStorage.removeItem("access");
-                        localStorage.removeItem("refresh");
-                        window.location.href = "/login";
+                        localStorage.clear();
+                        window.location.href = "/"; // redirect to landing page
                     }}
                     className="
                         flex items-center gap-4 w-full

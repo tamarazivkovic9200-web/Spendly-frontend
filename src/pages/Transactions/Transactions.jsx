@@ -114,119 +114,125 @@ export default function Transactions() {
 
   return (
     <Layout>
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-4xl font-bold text-slate-800">Transactions</h1>
 
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="px-6 py-3 bg-indigo-600 text-white rounded-xl shadow-md hover:bg-indigo-700 transition"
-        >
-          + Add Transaction
-        </button>
-      </div>
+      {/* ⭐⭐⭐ CENTER WRAPPER — kao Budgets ⭐⭐⭐ */}
+      <div className="max-w-6xl mx-auto mt-20">
 
-      {/* SEARCH */}
-      <input
-        type="text"
-        placeholder="Search by category..."
-        className="w-full max-w-md p-3 mb-6 rounded-xl shadow bg-white border border-slate-200"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-4xl font-bold text-slate-800">Transactions</h1>
 
-      {/* FILTERS */}
-      <div className="flex flex-wrap gap-3 mb-6">
-        {filters.map((f) => (
           <button
-            key={f}
-            onClick={() => {
-              setActiveFilter(f);
-              setPage(1);
-            }}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition ${
-              activeFilter === f
-                ? "bg-indigo-600 text-white shadow"
-                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
-            }`}
+            onClick={() => setShowAddModal(true)}
+            className="px-6 py-3 bg-indigo-600 text-white rounded-xl shadow-md hover:bg-indigo-700 transition"
           >
-            {f}
+            + Add Transaction
           </button>
-        ))}
-      </div>
+        </div>
 
-      {/* TRANSACTIONS TABLE */}
-      <div className="bg-white rounded-2xl shadow-lg p-6">
-        <table className="w-full text-left">
-          <thead>
-            <tr className="border-b text-slate-500">
-              <th className="py-3">Category</th>
-              <th className="py-3">Date</th>
-              <th className="py-3 text-right">Amount</th>
-              <th className="py-3 text-right">Actions</th>
-            </tr>
-          </thead>
+        {/* SEARCH */}
+        <input
+          type="text"
+          placeholder="Search by category..."
+          className="w-full max-w-md p-3 mb-6 rounded-xl shadow bg-white border border-slate-200"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
 
-          <tbody>
-            {displayed.length === 0 ? (
-              <tr>
-                <td colSpan="4" className="text-center py-6 text-slate-500">
-                  No transactions found.
-                </td>
+        {/* FILTERS */}
+        <div className="flex flex-wrap gap-3 mb-6">
+          {filters.map((f) => (
+            <button
+              key={f}
+              onClick={() => {
+                setActiveFilter(f);
+                setPage(1);
+              }}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition ${
+                activeFilter === f
+                  ? "bg-indigo-600 text-white shadow"
+                  : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
+        {/* TRANSACTIONS TABLE */}
+        <div className="bg-white rounded-2xl shadow-lg p-6">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="border-b text-slate-500">
+                <th className="py-3">Category</th>
+                <th className="py-3">Date</th>
+                <th className="py-3 text-right">Amount</th>
+                <th className="py-3 text-right">Actions</th>
               </tr>
-            ) : (
-              displayed.map((t) => (
-                <tr key={t.id} className="border-b last:border-none">
-                  <td className="py-4 text-slate-600">{t.category_name}</td>
-                  <td className="py-4 text-slate-500">{t.date}</td>
+            </thead>
 
-                  <td
-                    className={`py-4 text-right font-semibold ${
-                      t.type === "expense"
-                        ? "text-red-500"
-                        : "text-green-600"
-                    }`}
-                  >
-                    {t.amount < 0 ? "-" : "+"}${Math.abs(t.amount)}
-                  </td>
-
-                  <td className="py-4 text-right">
-                    <button
-                      className="text-indigo-600 mr-4 hover:underline"
-                      onClick={() => setShowEditModal(t.id)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="text-red-500 hover:underline"
-                      onClick={() => setDeleteId(t.id)}
-                    >
-                      Delete
-                    </button>
+            <tbody>
+              {displayed.length === 0 ? (
+                <tr>
+                  <td colSpan="4" className="text-center py-6 text-slate-500">
+                    No transactions found.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ) : (
+                displayed.map((t) => (
+                  <tr key={t.id} className="border-b last:border-none">
+                    <td className="py-4 text-slate-600">{t.category_name}</td>
+                    <td className="py-4 text-slate-500">{t.date}</td>
 
-      {/* PAGINATION */}
-      <div className="flex justify-center gap-4 mt-6">
-        <button
-          disabled={page === 1}
-          onClick={() => setPage(page - 1)}
-          className="px-4 py-2 bg-slate-100 rounded-lg disabled:opacity-40"
-        >
-          Prev
-        </button>
+                    <td
+                      className={`py-4 text-right font-semibold ${
+                        t.type === "expense"
+                          ? "text-red-500"
+                          : "text-green-600"
+                      }`}
+                    >
+                      {t.amount < 0 ? "-" : "+"}${Math.abs(t.amount)}
+                    </td>
 
-        <button
-          disabled={page === totalPages}
-          onClick={() => setPage(page + 1)}
-          className="px-4 py-2 bg-slate-100 rounded-lg disabled:opacity-40"
-        >
-          Next
-        </button>
+                    <td className="py-4 text-right">
+                      <button
+                        className="text-indigo-600 mr-4 hover:underline"
+                        onClick={() => setShowEditModal(t.id)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="text-red-500 hover:underline"
+                        onClick={() => setDeleteId(t.id)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* PAGINATION */}
+        <div className="flex justify-center gap-4 mt-6">
+          <button
+            disabled={page === 1}
+            onClick={() => setPage(page - 1)}
+            className="px-4 py-2 bg-slate-100 rounded-lg disabled:opacity-40"
+          >
+            Prev
+          </button>
+
+          <button
+            disabled={page === totalPages}
+            onClick={() => setPage(page + 1)}
+            className="px-4 py-2 bg-slate-100 rounded-lg disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+
       </div>
 
       {/* MODALS */}
